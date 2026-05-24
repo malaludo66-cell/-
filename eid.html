@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#000000">
+
+<title>Eid Mubarak 🌙✨</title>
+
+<style>
+  body {
+    margin: 0;
+    height: 100dvh;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    color: white;
+    background: radial-gradient(circle at top, #1b1b3a, #000);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  /* 🌙 MOON */
+  .moon {
+    position: fixed;
+    top: 60px;
+    right: 60px;
+    width: 90px;
+    height: 90px;
+    background: radial-gradient(circle at 30% 30%, #fff, #ddd, #aaa);
+    border-radius: 50%;
+    box-shadow: 0 0 40px rgba(255,255,255,0.6);
+    animation: floatMoon 6s ease-in-out infinite;
+    z-index: 1;
+  }
+
+  @keyframes floatMoon {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+  }
+
+  /* 🕌 MOSQUE */
+  .mosque {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 180px;
+    background: linear-gradient(to top, #000, transparent);
+    z-index: 1;
+  }
+
+  /* ---------------- SCREEN 1 ---------------- */
+  .startScreen {
+    text-align: center;
+    z-index: 5;
+  }
+
+  .startScreen img {
+    width: 250px;
+    border-radius: 20px;
+    box-shadow: 0 0 25px rgba(255,255,255,0.3);
+    margin-bottom: 20px;
+  }
+
+  .startBtn {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 12px;
+    background: gold;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  /* ---------------- SCREEN 2 ---------------- */
+  .app {
+    display: none;
+    text-align: center;
+    padding: 20px;
+    max-width: 90%;
+    width: 320px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(255,255,255,0.2);
+    z-index: 2;
+  }
+
+  h1 {
+    color: gold;
+    font-size: clamp(32px, 6vw, 48px);
+    margin: 0;
+  }
+
+  p {
+    font-size: clamp(14px, 3.5vw, 18px);
+  }
+
+  button {
+    margin: 8px;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    background: gold;
+    font-size: 14px;
+  }
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks">
+
+</canvas>
+
+
+<!-- 🌙 MOON -->
+<div class="moon"></div>
+
+<!-- 🕌 MOSQUE -->
+<div class="mosque"></div>
+
+<!-- SCREEN 1 -->
+<div class="startScreen" id="startScreen">
+  <img src="eid/download  22.jpg" />
+  <br>
+  <button class="startBtn" onclick="startEid()">✨ دەست بە خۆشی جەژن بکەن</button>
+</div>
+
+<!-- SCREEN 2 -->
+<div class="app" id="app">
+  <h1>🌙 جەژنتان پیرۆز 🌙</h1>
+  <p id="msg">ئەم دوگمەیە داگرە ❤️👇</p>
+
+  <button onclick="randomMessage()">دامگرە 😍</button>
+</div>
+
+<!-- MUSIC -->
+<audio id="audio" loop>
+  <source src="eid/YTDown_YouTube_Media_2msjtTOEgFw_006_128k.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// ---------------- MESSAGES ----------------
+const messages = [
+  "جەژنی هەموو لایەک پیرۆز 🌙",
+  "هەموو رۆژتان هەر جەژن بێ ✨",
+  "بە خۆشە ئەم جەژنە بکەن 💛",
+  "هیوادارم هەموو رۆژتان هەر جەژن بي 🌟"
+];
+
+function randomMessage() {
+  document.getElementById("msg").innerText =
+    messages[Math.floor(Math.random() * messages.length)];
+}
+
+// ---------------- START ----------------
+function startEid() {
+  document.getElementById("startScreen").style.display = "none";
+  document.getElementById("app").style.display = "block";
+
+  const audio = document.getElementById("audio");
+  audio.play();
+
+  startFireworks();
+}
+
+// ---------------- FIREWORKS ----------------
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+function Firework(x, y) {
+  this.colors = ["#FFD700", "#FF3B3B", "#32FF6A", "#3BC1FF"];
+  this.particles = [];
+
+  for (let i = 0; i < 45; i++) {
+    this.particles.push({
+      x: x,
+      y: y,
+      angle: Math.random() * 2 * Math.PI,
+      speed: Math.random() * 4 + 1,
+      alpha: 1,
+      color: this.colors[Math.floor(Math.random() * this.colors.length)]
+    });
+  }
+}
+
+Firework.prototype.update = function () {
+  this.particles.forEach(p => {
+    p.x += Math.cos(p.angle) * p.speed;
+    p.y += Math.sin(p.angle) * p.speed;
+    p.alpha -= 0.02;
+  });
+};
+
+Firework.prototype.draw = function () {
+  this.particles.forEach(p => {
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 3, 3);
+  });
+};
+
+function animate() {
+  ctx.fillStyle = "rgba(0,0,0,0.2)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  particles.forEach((f, i) => {
+    f.update();
+    f.draw();
+    if (f.particles[0].alpha <= 0) particles.splice(i, 1);
+  });
+
+  requestAnimationFrame(animate);
+}
+
+function spawnFirework() {
+  const x = Math.random() * canvas.width;
+  const y = Math.random() * canvas.height * 0.6;
+  particles.push(new Firework(x, y));
+}
+
+function startFireworks() {
+  setInterval(() => {
+    spawnFirework();
+    if (Math.random() > 0.5) spawnFirework();
+  }, 700);
+
+  animate();
+}
+</script>
+
+</body>
+</html>
